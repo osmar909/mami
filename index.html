@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎉 ¡Feliz Cumpleaños! 🎂</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: linear-gradient(180deg, #000000, #1a0033);
+      color: white;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      text-align: center;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    #birthdayText {
+      font-size: 3rem;
+      color: #ff69b4;
+      text-shadow: 0 0 20px #ff66cc;
+      opacity: 0;
+      transition: opacity 2s ease;
+      margin-bottom: 20px;
+    }
+
+    #cake {
+      width: 220px;
+      display: none;
+      opacity: 0;
+      transition: opacity 2s ease;
+    }
+
+    #giftImg {
+      width: 200px;
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+      animation: pulse 2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.05); }
+    }
+
+    #giftBtn {
+      display: none;
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 1.3rem;
+      background-color: #ff69b4;
+      color: white;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      box-shadow: 0 0 20px #ff69b4;
+      transition: transform 0.3s ease, opacity 1s ease;
+      position: absolute;
+      top: 70%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    #giftBtn:hover {
+      transform: translateX(-50%) scale(1.1);
+      background-color: #ff85c1;
+    }
+
+    #card {
+      display: none;
+      position: absolute;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%) scale(0.8);
+      width: 80%;
+      max-width: 420px;
+      background: white;
+      color: black;
+      padding: 25px;
+      border: 5px solid #ff69b4;
+      border-radius: 20px;
+      font-size: 1.2rem;
+      box-shadow: 0 0 25px #ff69b4;
+      opacity: 0;
+      transition: opacity 1s ease, transform 0.6s ease;
+    }
+
+    .showCard {
+      display: block !important;
+      opacity: 1 !important;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* === RESPONSIVO === */
+    @media (max-width: 768px) {
+      #birthdayText { font-size: 2.2rem; }
+      #cake, #giftImg { width: 150px; }
+      #giftBtn { font-size: 1rem; top: 72%; }
+      #card { font-size: 1rem; padding: 18px; width: 90%; }
+    }
+
+    @media (max-width: 480px) {
+      #birthdayText { font-size: 1.8rem; margin-top: 10px; }
+      #cake, #giftImg { width: 130px; }
+      #giftBtn { top: 75%; font-size: 0.9rem; padding: 10px 20px; }
+      #card { width: 95%; font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="fireworksCanvas"></canvas>
+
+  <h1 id="birthdayText">🎉 ¡Feliz Cumpleaños! 🎉</h1>
+  <img id="cake" src="pastel-removebg-preview.png" alt="Pastel de cumpleaños">
+  <img id="giftImg" src="regalo.png" alt="Regalo">
+
+  <button id="giftBtn">🎁 Abre tu regalo</button>
+
+  <div id="card">
+    <p>💖 Hola mami,primero que nada gracias por ser mi mamá,por educarme y ser un gran ejemplo a seguir,estoy orgulloso,eres una gran madre como una gran abuela mami,te amo mucho.💖</p>
+    <p>🌟 ¡Te deseo lo mejor hoy y siempre! 🎂</p>
+    <p>🌟 atentamente tu hijo con el que dudas de su sexualidad 🌟</p>
+  </div>
+
+  <audio id="bgMusic" src="musica.mp3" autoplay loop></audio>
+
+  <script>
+    // === FUEGOS ARTIFICIALES ===
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    function random(min, max) { return Math.random() * (max - min) + min; }
+
+    class Firework {
+      constructor() {
+        this.x = random(0, canvas.width);
+        this.y = canvas.height;
+        this.targetX = random(0, canvas.width);
+        this.targetY = random(0, canvas.height / 2);
+        this.speed = 3;
+        this.brightness = random(50, 70);
+        this.exploded = false;
+        this.particles = [];
+      }
+      update() {
+        if (!this.exploded) {
+          const dx = this.targetX - this.x;
+          const dy = this.targetY - this.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          this.x += (dx / dist) * this.speed;
+          this.y += (dy / dist) * this.speed;
+          if (dist < 10) this.explode();
+        }
+        this.particles.forEach(p => p.update());
+      }
+      explode() {
+        this.exploded = true;
+        for (let i = 0; i < 50; i++) this.particles.push(new Particle(this.x, this.y, this.brightness));
+      }
+      draw() {
+        if (!this.exploded) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = `hsl(${this.brightness}, 100%, 50%)`;
+          ctx.fill();
+        } else this.particles.forEach(p => p.draw());
+      }
+    }
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x; this.y = y;
+        this.speedX = random(-3, 3);
+        this.speedY = random(-3, 3);
+        this.alpha = 1; this.color = color;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.alpha -= 0.02;
+      }
+      draw() {
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 2, 0, Math.PI * 2);
+        ctx.fillStyle = `hsl(${this.color}, 100%, 60%)`;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    let fireworks = [];
+    setInterval(() => fireworks.push(new Firework()), 500);
+
+    function animate() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.2)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      fireworks.forEach((fw, i) => {
+        fw.update();
+        fw.draw();
+        if (fw.exploded && fw.particles[0]?.alpha <= 0) fireworks.splice(i, 1);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // === MÚSICA ===
+    const music = document.getElementById("bgMusic");
+    music.volume = 0.5;
+    music.play().catch(() => {
+      document.addEventListener("click", () => music.play(), { once: true });
+    });
+
+    // === ANIMACIONES DE APARICIÓN ===
+    setTimeout(() => document.getElementById('birthdayText').style.opacity = '1', 1500);
+
+    setTimeout(() => {
+      const cake = document.getElementById('cake');
+      cake.style.display = 'block';
+      setTimeout(() => cake.style.opacity = '1', 100);
+    }, 4000);
+
+    setTimeout(() => {
+      document.getElementById('birthdayText').style.opacity = '0';
+      document.getElementById('cake').style.opacity = '0';
+    }, 7000);
+
+    // Mostrar regalo
+    setTimeout(() => {
+      const gift = document.getElementById('giftImg');
+      const btn = document.getElementById('giftBtn');
+      gift.style.display = 'block';
+      btn.style.display = 'block';
+      setTimeout(() => {
+        gift.style.opacity = '1';
+        btn.style.opacity = '1';
+      }, 100);
+    }, 9000);
+
+    // Mostrar carta al presionar el botón
+    document.getElementById('giftBtn').addEventListener('click', () => {
+      const gift = document.getElementById('giftImg');
+      const btn = document.getElementById('giftBtn');
+      const card = document.getElementById('card');
+
+      gift.style.opacity = '0';
+      btn.style.opacity = '0';
+
+      setTimeout(() => {
+        gift.style.display = 'none';
+        btn.style.display = 'none';
+        card.classList.add('showCard');
+      }, 800);
+    });
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
